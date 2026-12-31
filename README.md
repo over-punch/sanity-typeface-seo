@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@overpunch/sanity-typeface-seo.svg)](https://www.npmjs.com/package/@overpunch/sanity-typeface-seo)
 [![license](https://img.shields.io/npm/l/@overpunch/sanity-typeface-seo.svg)](https://github.com/over-punch/sanity-typeface-seo)
-[![Sanity Studio v3 – v6](https://img.shields.io/badge/Sanity%20Studio-v3%20%E2%80%93%20v6-f03e2f.svg)](#peer-dependencies)
+[![Sanity Studio v6 – v7](https://img.shields.io/badge/Sanity%20Studio-v6%20%E2%80%93%20v7-f03e2f.svg)](#peer-dependencies)
 [![tests](https://img.shields.io/badge/tests-12%20passing-brightgreen.svg)](#verification-status)
 
 Standalone Sanity SEO field definitions for typeface documents. Provides a shared social/SEO object, a visual SEO score evaluator, and optional marketplace link fields — reusable across any foundry studio.
@@ -219,19 +219,21 @@ type SeoScanResult = {
 
 | Package | Declared range | Majors supported |
 |---|---|---|
-| `sanity` | `>=3 <7` | Studio **v3 · v4 · v5 · v6** |
-| `@sanity/ui` | `>=2 <5` | v2 · v3 · v4 |
-| `react` | `>=18` | 18 · 19 |
+| `sanity` | `^6.27.0 \|\| ^7.0.0` | Studio **v6 · v7** |
+| `react` | `^19.2.2` | 19 |
+| `react-dom` | `^19.2.2` | 19 |
 
-The package also carries one runtime dependency, [`@overpunch/sanity-ui-compat`](https://www.npmjs.com/package/@overpunch/sanity-ui-compat), which is what makes the four-major span possible (below).
+Requires Node.js 22.12 or later. The package is ESM only.
 
-#### Why `@sanity/ui` stops at `<5` when `sanity` goes to `<7`
+The package also carries two runtime dependencies: `@sanity/ui` (`^4.4.16`) and [`@overpunch/sanity-ui-compat`](https://www.npmjs.com/package/@overpunch/sanity-ui-compat) (below).
 
-Not a typo: **Studio v6 ships `@sanity/ui` v4, not v5.** The `@sanity/ui` cap tracks that library's own major, which lags the Studio's — so `>=2 <5` is exactly right for a package supporting Studio v3 through v6.
+#### Why `@sanity/ui` is on v4 when `sanity` is on v7
 
-#### How one build spans four Studio majors
+Not a typo: **Studio v6 and v7 both ship `@sanity/ui` v4, not v5.** That library's major lags the Studio's, so `^4.4.16` shares the Studio's own copy instead of installing a second one.
 
-`@sanity/ui` v4 moved `Tooltip`, `Menu`, `MenuButton`, `MenuItem`, `Code`, `Popover`, `Autocomplete`, `Toast` and `useToast` to subpath entries, and `@sanity/icons` v5 removed every named `*Icon` export. Critically, **both packages still _declare_ the removed names in their `.d.ts` files, typed `never`** — so a named import type-checks, builds, and is `undefined` at runtime.
+#### How the evaluator reaches `@sanity/ui`
+
+`@sanity/ui` v4 moved `Tooltip`, `Menu`, `MenuButton`, `MenuItem`, `Code`, `Popover`, `Autocomplete`, `Toast` and `useToast` to subpath entries, and `@sanity/icons` v5 removed every named `*Icon` export. Critically, **both packages still _declare_ the removed names in their `.d.ts` files, typed `never`** — so a named import type-checks, builds, and fails at runtime: from `@sanity/ui` 4.4.16 on, the moved names are stand-ins that throw when used, and the removed icons are `undefined`.
 
 The evaluator input therefore imports **no `@sanity/ui` symbol directly**; everything routes through the compat layer, which resolves the installed namespace at runtime:
 
@@ -244,7 +246,7 @@ If you fork or patch this package, keep it that way — direct named imports rei
 ### Verification status
 
 - ✅ `npm test` — **12 tests passing** (vitest), covering the schema field factory.
-- ✅ `npm run build` (tsup → ESM + CJS + types) succeeds.
+- ✅ `npm run build` (tsup → ESM + types) succeeds.
 - ✅ Running in three in-house Studios (Darden, TDF, MCKL).
 - ❌ **Not** exercised in a running Sanity v6 Studio beyond those. v6 support rests on the declared peer ranges and the compat layer rather than a certified v6 test pass.
 
